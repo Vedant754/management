@@ -1,0 +1,6 @@
+import { NextResponse } from "next/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { dispatchNotificationDelivery } from "@/services/notifications/dispatch";
+import { bearerMatches, isRateLimited } from "@/lib/request-security";
+export const runtime = "nodejs";
+export async function POST(request: Request) { const secret = process.env.NOTIFICATION_DISPATCH_SECRET; if (isRateLimited(request, "notification-dispatch", 10)) return NextResponse.json({ error: "Too many requests" }, { status: 429 }); if (!bearerMatches(request, secret)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); const admin = createAdminSupabaseClient(); const { data, error } = await admin.from("notification_deliveries").select("id").in("status", ["PENDING", "FAILED"]).order("created_at").limit(25); if (error) return NextResponse.json({ error: "Dispatch query failed" }, { status: 500 }); const results = await Promise.all((data ?? []).map((delivery: { id: string }) => dispatchNotificationDelivery(delivery.id))); return NextResponse.json({ processed: results.length, sent: results.filter((result) => "sent" in result && result.sent).length, failed: results.filter((result) => "sent" in result && !result.sent).length }); }

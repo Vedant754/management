@@ -1,0 +1,2 @@
+"use client";
+export default function Error({ error, reset }: { error: Error; reset: () => void }) { void error; return <main className="mx-auto max-w-xl px-5 py-8"><section className="rounded-2xl bg-red-50 p-6 text-center"><h1 className="text-xl font-bold text-red-900">We couldn’t load your orders</h1><p className="mt-2 text-sm text-red-800">Please check your connection and try again.</p><button onClick={reset} className="mt-4 rounded-xl bg-[#b9533d] px-4 py-2 font-semibold text-white">Try again</button></section></main>; }

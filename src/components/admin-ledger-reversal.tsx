@@ -1,0 +1,4 @@
+"use client";
+import { useState } from "react";
+import { reverseLedgerDebit } from "@/app/admin/customers/[id]/ledger/actions";
+export function AdminLedgerReversal({ customerId, orderId }: { customerId: string; orderId: string }) { const [reason, setReason] = useState(""); return <form action={reverseLedgerDebit} className="mt-3 flex flex-wrap gap-2"><input name="customerId" type="hidden" value={customerId} /><input name="orderId" type="hidden" value={orderId} /><input required name="reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Reversal reason" className="min-w-44 rounded-lg border border-stone-300 px-3 py-2 text-sm" /><button disabled={!reason.trim()} className="rounded-lg border border-red-700 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50">Reverse debit</button></form>; }

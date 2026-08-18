@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AdminLedgerReversal } from "@/components/admin-ledger-reversal";
+import { requireAdmin } from "@/lib/admin-auth";
+import { entryLabel, outstandingBalance, type LedgerRow } from "@/lib/ledger";
+import { formatPaise } from "@/lib/money";
+
+export default async function AdminCustomerLedgerPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params; const { supabase, user } = await requireAdmin(); if (!user) notFound();
+  const [{ data: customer }, { data, error }] = await Promise.all([supabase.from("profiles").select("id,full_name,email,phone_e164").eq("id", id).maybeSingle(), supabase.from("ledger_entries").select("order_id,amount_paise,entry_type,description,created_at").eq("customer_id", id).order("created_at", { ascending: false })]);
+  if (!customer || error) notFound(); const entries = (data ?? []) as LedgerRow[]; const balance = Math.max(0, outstandingBalance(entries));
+  return <main><Link href="/admin/customers" className="text-sm font-semibold text-[#b9533d]">← Customers</Link><h1 className="mt-5 font-serif text-3xl font-bold">{customer.full_name}’s ledger</h1><p className="mt-1 text-sm text-stone-600">{customer.email}{customer.phone_e164 ? ` · ${customer.phone_e164}` : ""}</p><section className="mt-6 rounded-2xl bg-[#2f2925] p-6 text-white"><p className="text-sm text-stone-300">Calculated outstanding balance</p><p className="mt-1 text-4xl font-bold">{formatPaise(balance)}</p><p className="mt-3 text-sm text-stone-300">Ledger entries are append-only. Reversals create a compensating credit and audit record.</p></section>{entries.length === 0 ? <section className="mt-5 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-stone-600">No ledger entries for this customer.</section> : <div className="mt-5 space-y-3">{entries.map((entry, index) => <article key={`${entry.created_at}-${index}`} className="rounded-2xl bg-white p-5 shadow-sm"><div className="flex justify-between gap-4"><div><h2 className="font-bold">{entryLabel(entry.entry_type)}</h2><p className="mt-1 text-sm text-stone-600">{entry.description}</p><p className="mt-1 text-xs text-stone-500">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(entry.created_at))}</p></div><strong className={entry.amount_paise > 0 ? "text-[#b9533d]" : "text-green-700"}>{entry.amount_paise > 0 ? "+" : ""}{formatPaise(entry.amount_paise)}</strong></div>{entry.order_id && entry.amount_paise > 0 && (entry.entry_type === "DEBIT" || entry.entry_type === "CHARGE") && <AdminLedgerReversal customerId={id} orderId={entry.order_id} />}</article>)}</div>}</main>;
+}

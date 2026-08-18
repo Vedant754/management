@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { CalendarDays, ShoppingBag } from "lucide-react";
+
+export default function CustomerDashboard() { return <><p className="text-sm font-semibold text-[#b9533d]">GOOD MORNING</p><h1 className="mt-1 font-serif text-4xl font-bold">What feels good today?</h1><section className="mt-8 rounded-2xl bg-[#fbe8d6] p-6"><CalendarDays className="text-[#b9533d]" /><h2 className="mt-4 text-xl font-bold">Today’s menu</h2><p className="mt-2 leading-6 text-stone-700">See the kitchen’s published selections and availability for today.</p><Link href="/menu" className="mt-5 inline-flex items-center gap-2 font-semibold text-[#9f4431]">View menu <ShoppingBag size={18} /></Link></section><section className="mt-8"><h2 className="text-lg font-bold">Your orders</h2><div className="mt-3 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-600">Sign in to view orders, balances, and payment history.</div></section></>; }
